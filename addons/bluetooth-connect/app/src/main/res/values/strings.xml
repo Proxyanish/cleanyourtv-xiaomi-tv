@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bluetooth Connect</string>
+    <!-- Local patch: the paired speaker AutoConnect keeps connected, by its Bluetooth name. Empty: none. -->
+    <string name="preferred_speaker" translatable="false">Room speaker</string>
+</resources>

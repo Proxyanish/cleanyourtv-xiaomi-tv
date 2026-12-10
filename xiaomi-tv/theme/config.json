@@ -1,0 +1,15 @@
+{
+  "background_color": "#000000",
+  "wallpaper": true,
+  "wallpaper_rotation_minutes": 15,
+  "wallpaper_order": "shuffle",
+  "wallpaper_dim": 25,
+  "wallpaper_true_color": true,
+  "ambient_glow": false,
+  "app_glow": false,
+  "dock_glass": true,
+  "dock_opacity": 40,
+  "clock_wallpaper": true,
+  "clock_wallpaper_dim": 35,
+  "volume_pauses_filter": true
+}

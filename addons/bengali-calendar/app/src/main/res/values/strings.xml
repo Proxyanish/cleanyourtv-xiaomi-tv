@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">Bengali Calendar</string>
+    <string name="previous">Previous</string>
+    <string name="today">Today</string>
+    <string name="next">Next</string>
+    <string name="screensaver">Screensaver</string>
+    <string name="screensaver_missing">Screensaver settings are unavailable on this TV.</string>
+    <string name="out_of_range">Bengali calendar dates are available for the years %1$d to %2$d. Check the TV\'s date.</string>
+    <string-array name="national_days">
+        <item>Shubho Noboborsho · শুভ নববর্ষ</item>
+        <item>Rabindra Jayanti · রবীন্দ্র জয়ন্তী</item>
+        <item>Nazrul Jayanti · নজরুল জয়ন্তী</item>
+        <item>Victory Day · বিজয় দিবস</item>
+        <item>Pohela Falgun · পহেলা ফাল্গুন</item>
+        <item>Language Martyrs\' Day · শহীদ দিবস</item>
+        <item>Independence Day · স্বাধীনতা দিবস</item>
+    </string-array>
+</resources>

@@ -342,6 +342,15 @@ public class HomeKeyService extends AccessibilityService {
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
         if (event.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return;
+        // Local patch, volume_pauses_filter: the Home key went past this helper during a volume pause and Android
+        // opened its own Home app. Open this launcher instead, and look once more in case the start was held back.
+        if (gamepads != null && gamepads.volumePaused() && systemHomeCameUp(event.getPackageName(), event.getClassName())) {
+            openHome();
+            handler.postDelayed(() -> {
+                if (!MainActivity.inFront) openHome();
+            }, 700);
+            return;
+        }
         // app_keys "front:" entries: only activities count, so a toast or the volume bar doesn't change the app in front.
         if ((!frontAppKeys.isEmpty() || !frontAppScancodes.isEmpty())
                 && event.getPackageName() != null && event.getClassName() != null) {
@@ -535,6 +544,20 @@ public class HomeKeyService extends AccessibilityService {
 
     static boolean isShortPress(long downTime, long upTime, long longPressTimeout) {
         return upTime - downTime < longPressTimeout;
+    }
+
+    /** Local patch: when Home last left the front, so an app opened from it is not mistaken for the Home key. */
+    static volatile long homeLeftAt;
+    private static final long OWN_LAUNCH_GRACE_MS = 3000;
+
+    /** Local patch: the window is Android's own Home activity (not this launcher), and this launcher did not just open it. */
+    private boolean systemHomeCameUp(CharSequence pkg, CharSequence cls) {
+        if (pkg == null || cls == null || getPackageName().contentEquals(pkg)) return false;
+        if (SystemClock.elapsedRealtime() - homeLeftAt < OWN_LAUNCH_GRACE_MS) return false;
+        ResolveInfo home = getPackageManager().resolveActivity(
+                new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY);
+        return home != null && home.activityInfo != null
+                && home.activityInfo.packageName.contentEquals(pkg) && home.activityInfo.name.contentEquals(cls);
     }
 
     private void openHome() {

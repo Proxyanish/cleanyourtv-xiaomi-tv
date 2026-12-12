@@ -33,6 +33,15 @@ final class GamepadPassthrough extends BroadcastReceiver implements InputManager
     private final InputManager input;
     private final Config config;
     private final Handler handler = new Handler(Looper.getMainLooper());
+    /** Local patch: elapsedRealtime until which a volume pause has filtering off; 0 outside a pause. */
+    private long volumePausedUntil;
+    /** Local patch: whether this pause added window events to the service, so its end takes only those back. */
+    private boolean addedWindowEvents;
+
+    /** Local patch: a volume change switched key filtering off and the pause has not ended yet. */
+    boolean volumePaused() {
+        return android.os.SystemClock.elapsedRealtime() < volumePausedUntil;
+    }
 
     private GamepadPassthrough(AccessibilityService service, Config config) {
         this.service = service;
@@ -64,6 +73,7 @@ final class GamepadPassthrough extends BroadcastReceiver implements InputManager
     public void onReceive(Context context, Intent intent) {
         handler.removeCallbacks(this);
         handler.postDelayed(this, PAUSE_MS);
+        volumePausedUntil = android.os.SystemClock.elapsedRealtime() + PAUSE_MS;
         set(false);
     }
 
@@ -89,6 +99,7 @@ final class GamepadPassthrough extends BroadcastReceiver implements InputManager
     /** Filtering as the gamepads want it; also a pause's end. */
     @Override
     public void run() {
+        volumePausedUntil = 0;
         set(!(config.gamepadPassthrough && gamepadConnected()));
     }
 
@@ -104,6 +115,18 @@ final class GamepadPassthrough extends BroadcastReceiver implements InputManager
             VolumeKeys.stop();
         }
         info.flags ^= AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
+        // Local patch: with filtering off the Home key reaches Android, which opens its own Home app (Bell's Fibe
+        // menu on the Bell Streamer). HomeKeyService watches windows for the length of a volume pause to undo that.
+        int windows = android.view.accessibility.AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED;
+        if (service instanceof HomeKeyService) {
+            if (!filter && volumePaused() && (info.eventTypes & windows) == 0) {
+                info.eventTypes |= windows;
+                addedWindowEvents = true;
+            } else if (filter && addedWindowEvents) {
+                info.eventTypes &= ~windows;
+                addedWindowEvents = false;
+            }
+        }
         service.setServiceInfo(info);
     }
 

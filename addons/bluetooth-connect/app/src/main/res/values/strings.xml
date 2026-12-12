@@ -3,4 +3,6 @@
     <string name="app_name">Bluetooth Connect</string>
     <!-- Local patch: the paired speaker AutoConnect keeps connected, by its Bluetooth name. Empty: none. -->
     <string name="preferred_speaker" translatable="false">Room speaker</string>
+    <!-- Local patch: true keeps connected speakers on the SBC codec, which has less delay than AAC. -->
+    <bool name="sbc_only">true</bool>
 </resources>
